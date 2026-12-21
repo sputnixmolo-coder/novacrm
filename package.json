@@ -1,0 +1,19 @@
+﻿{
+  "name": "novacrm",
+  "version": "1.0.0",
+  "description": "CRM-система: клиенты, сделки, Kanban-доска, задачи, аналитика",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

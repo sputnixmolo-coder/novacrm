@@ -6,6 +6,9 @@ data/
 
 # Локальные настройки
 .env
+.vercel
 *.log
 .DS_Store
 Thumbs.db
+
+.vercel

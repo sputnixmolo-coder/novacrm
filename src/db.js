@@ -2,11 +2,13 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
+const os = require('node:os');
 const { DatabaseSync } = require('node:sqlite');
 const bcrypt = require('bcryptjs');
 
-// Папка для файла базы данных. На хостинге её можно изменить через переменную DATA_DIR.
-const dataDir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+// Папка для файла базы данных.
+// На Vercel записывать можно только во временную папку /tmp, на обычном сервере — в папку data.
+const dataDir = process.env.DATA_DIR || (process.env.VERCEL ? path.join(os.tmpdir(), 'novacrm-data') : path.join(__dirname, '..', 'data'));
 fs.mkdirSync(dataDir, { recursive: true });
 
 const db = new DatabaseSync(path.join(dataDir, 'crm.db'));
@@ -134,7 +136,8 @@ function setSetting(key, value) {
 }
 
 // Настройки по умолчанию
-setSetting('jwt_secret', getSetting('jwt_secret') || crypto.randomBytes(32).toString('hex'));
+const defaultJwtSecret = process.env.JWT_SECRET || (process.env.VERCEL ? 'novacrm-vercel-demo-secret-key-2026' : crypto.randomBytes(32).toString('hex'));
+setSetting('jwt_secret', getSetting('jwt_secret') || defaultJwtSecret);
 setSetting('manager_can_delete', getSetting('manager_can_delete', '0') || '0');
 setSetting('manager_can_export', getSetting('manager_can_export', '1') || '1');
 setSetting('manager_only_own_deals', getSetting('manager_only_own_deals', '0') || '0');

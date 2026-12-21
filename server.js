@@ -38,6 +38,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Внутренняя ошибка сервера' });
 });
 
-app.listen(PORT, () => {
-  console.log(`CRM-система запущена: http://localhost:${PORT}`);
-});
+// Локальный запуск: слушаем порт. На Vercel приложение экспортируется как serverless-функция.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`CRM-система запущена: http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

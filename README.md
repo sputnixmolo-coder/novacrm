@@ -143,18 +143,20 @@ crm-system/
 
 > Примечание: на Vercel база SQLite работает во временной папке `/tmp`, поэтому при длительном простое данные могут вернуться к исходным демо-данным. Для постоянной базы используйте Railway/Render или подключите внешнюю БД.
 
-### Вариант 2. Загрузка кода на GitHub
+### Вариант 2. Код на GitHub
 
-1. Создайте на GitHub новый пустой репозиторий, например `novacrm` (без README и без .gitignore).
-2. Проект уже подготовлен к загрузке: в папке `crm-system` создан локальный git-репозиторий. Выполните две команды (замените `ВАШ-ЛОГИН` на свой логин GitHub):
+Проект уже загружен на GitHub: **https://github.com/sputnixmolo-coder/novacrm**
 
-   ```bash
-   git remote add origin https://github.com/ВАШ-ЛОГИН/novacrm.git
-   git push -u origin main
-   ```
+Если позже понадобится загрузить изменения из папки `crm-system`, выполните:
 
-   При первом `push` откроется окно входа в GitHub. Если git попросит имя и почту для коммитов, выполните:
-   `git config --global user.name "Ваше Имя"` и `git config --global user.email "ваша@почта"`.
+```bash
+git add .
+git commit -m "Описание изменений"
+git push
+```
+
+При первом `push` откроется окно входа в GitHub. Если git попросит имя и почту для коммитов, выполните:
+`git config --global user.name "Ваше Имя"` и `git config --global user.email "ваша@почта"`.
 
 ### Вариант 3. Railway (если нужна постоянная база данных)
 

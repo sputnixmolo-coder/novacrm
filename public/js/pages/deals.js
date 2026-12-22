@@ -17,10 +17,7 @@ export async function renderDeals(page, ctx) {
 
   page.innerHTML = `
     <div class="page-head">
-      <div>
-        <h2>Сделки</h2>
-        <p class="page-sub">Все сделки компании: суммы, статусы и ответственные менеджеры</p>
-      </div>
+      <p class="page-sub">Все сделки компании: суммы, статусы и ответственные менеджеры</p>
       <div class="page-actions">
         ${canExport ? `<button class="btn btn-secondary" id="export-btn" type="button">${icon('download', 16)} Экспорт в Excel</button>` : ''}
         <button class="btn btn-primary" id="add-btn" type="button">${icon('plus', 17)} Новая сделка</button>
@@ -254,7 +251,7 @@ export async function openDealForm(deal, ctx, onDone) {
             await api('/deals/' + deal.id, { method: 'PUT', body: data });
             toast('Сделка обновлена');
             if (oldStatus !== data.status) {
-              toast(oldStatus === 'won' ? 'Сделка успешно завершена!' : `Статус изменён: ${statusLabel(data.status)}`, 'success');
+              toast(oldStatus === 'won' ? 'Сделка успешно завершена' : `Статус изменён: ${statusLabel(data.status)}`, 'success');
             }
           } else {
             await api('/deals', { method: 'POST', body: data });

@@ -59,13 +59,8 @@ export function initials(name) {
   return (words[0][0] + (words[1] ? words[1][0] : '')).toUpperCase();
 }
 
-export function avatarClass(id) {
-  const classes = ['', 'g2', 'g3', 'g4', 'g5'];
-  return classes[Math.abs(Number(id) || 0) % classes.length];
-}
-
 export function avatar(name, id, extraClass = '') {
-  return `<div class="avatar ${extraClass} ${avatarClass(id)}">${esc(initials(name))}</div>`;
+  return `<div class="avatar ${extraClass}">${esc(initials(name))}</div>`;
 }
 
 export function formatMoney(value) {
@@ -129,7 +124,7 @@ export function toast(message, type = 'success') {
   if (!container) return;
   const el = document.createElement('div');
   el.className = `toast ${type}`;
-  el.innerHTML = `<span class="toast-icon">${icon(type === 'error' ? 'alertCircle' : 'checkCircle', 18)}</span><span>${esc(message)}</span>`;
+  el.textContent = message;
   container.appendChild(el);
   setTimeout(() => {
     el.classList.add('hide');

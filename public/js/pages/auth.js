@@ -1,15 +1,12 @@
 // Экран входа: вход, регистрация, восстановление пароля.
 import { api } from '../api.js';
-import { icon, esc, toast } from '../ui.js';
+import { esc, toast } from '../ui.js';
 
 function brandHtml() {
   return `
     <div class="auth-brand">
-      <div class="brand-mark">N</div>
-      <div>
-        <div class="brand-name">NovaCRM</div>
-        <div class="brand-sub">Система управления клиентами</div>
-      </div>
+      <div class="brand-name">CRM-система</div>
+      <div class="brand-sub">учёт клиентов и сделок</div>
     </div>`;
 }
 
@@ -36,11 +33,11 @@ export function renderAuth({ onSuccess }) {
 
   /* ---------- Вход ---------- */
   function showLogin(email = '', notice = '') {
-    document.title = 'Вход — NovaCRM';
+    document.title = 'Вход — CRM-система';
     card.innerHTML = `
       ${brandHtml()}
-      <h2>Вход в систему</h2>
-      <p class="auth-desc">Введите email и пароль, чтобы продолжить работу</p>
+      <h2>Вход</h2>
+      <p class="auth-desc">Введите email и пароль от аккаунта</p>
       ${notice ? `<div class="info-box success" style="margin-bottom:16px">${esc(notice)}</div>` : ''}
       <form id="login-form" novalidate>
         <div class="form-error"></div>
@@ -55,17 +52,16 @@ export function renderAuth({ onSuccess }) {
         <div style="display:flex;justify-content:flex-end;margin:-4px 0 16px">
           <button class="link-btn" type="button" id="to-forgot">Забыли пароль?</button>
         </div>
-        <button class="btn btn-primary" type="submit" style="width:100%;padding:12px">${icon('logout', 17)} Войти</button>
+        <button class="btn btn-primary" type="submit" style="width:100%;padding:10px">Войти</button>
       </form>
-      <div class="auth-divider">или</div>
-      <div class="auth-switch" style="margin-top:0">
+      <div class="auth-switch">
         Нет аккаунта? <button class="link-btn" type="button" id="to-register">Зарегистрироваться</button>
       </div>
-      <div class="auth-divider">демо-доступ для проверки</div>
       <div class="demo-box">
-        <b>Администратор:</b> admin@crm.ru / admin123<br>
-        <b>Менеджер:</b> anna@crm.ru / manager123
-        <div><button class="btn btn-secondary btn-sm" type="button" id="fill-demo">Подставить данные администратора</button></div>
+        <b>Демо-доступ</b><br>
+        Администратор: admin@crm.ru / admin123<br>
+        Менеджер: anna@crm.ru / manager123<br>
+        <button class="btn btn-secondary btn-sm" type="button" id="fill-demo">Заполнить данные администратора</button>
       </div>`;
 
     card.querySelector('#to-register').addEventListener('click', showRegister);
@@ -83,7 +79,7 @@ export function renderAuth({ onSuccess }) {
         const password = form.querySelector('#login-password').value;
         if (!email || !password) throw new Error('Заполните email и пароль');
         const data = await api('/auth/login', { method: 'POST', body: { email, password }, noRedirect: true });
-        toast('Добро пожаловать, ' + data.user.name + '!');
+        toast('Вы вошли как ' + data.user.name);
         onSuccess(data);
       });
     });
@@ -131,7 +127,7 @@ export function renderAuth({ onSuccess }) {
         const password2 = form.querySelector('#reg-password2').value;
         if (password !== password2) throw new Error('Пароли не совпадают');
         const data = await api('/auth/register', { method: 'POST', body: { name, email, password }, noRedirect: true });
-        toast('Регистрация прошла успешно!');
+        toast('Регистрация прошла успешно');
         onSuccess(data);
       });
     });

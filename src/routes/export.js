@@ -43,7 +43,7 @@ router.get('/:type', async (req, res, next) => {
     }
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'NovaCRM';
+    workbook.creator = 'CRM-система';
     workbook.created = new Date();
     const sheet = workbook.addWorksheet('Данные');
     let fileTitle = '';

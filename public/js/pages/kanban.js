@@ -13,10 +13,7 @@ export async function renderKanban(page, ctx) {
 
   page.innerHTML = `
     <div class="page-head">
-      <div>
-        <h2>Kanban-доска сделок</h2>
-        <p class="page-sub">Перетаскивайте карточки мышью между колонками — статус сделки сохранится автоматически</p>
-      </div>
+      <p class="page-sub">Перетаскивайте карточки мышью между колонками — статус сделки сохранится автоматически</p>
       <div class="page-actions">
         <button class="btn btn-primary" id="add-btn" type="button">${icon('plus', 17)} Новая сделка</button>
       </div>
@@ -104,7 +101,7 @@ export async function renderKanban(page, ctx) {
       const updated = await api(`/deals/${id}/status`, { method: 'PATCH', body: { status: newStatus } });
       Object.assign(deal, updated);
       renderBoard();
-      if (newStatus === 'won') toast(`Сделка «${deal.title}» успешно завершена!`, 'success');
+      if (newStatus === 'won') toast(`Сделка «${deal.title}» успешно завершена`, 'success');
       else toast(`Сделка перемещена: ${statusLabel(newStatus)}`);
     } catch (err) {
       deal.status = oldStatus; // если сервер вернул ошибку — возвращаем карточку назад

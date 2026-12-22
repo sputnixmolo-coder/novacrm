@@ -1,6 +1,6 @@
 // Главный файл сайта: вход, каркас страницы (меню, шапка) и переключение разделов.
 import { api, getToken, setToken, clearToken } from './api.js';
-import { icon, esc, initials, avatarClass, toast, loaderHtml, showError } from './ui.js';
+import { icon, esc, initials, toast, loaderHtml, showError } from './ui.js';
 import { renderAuth } from './pages/auth.js';
 import { renderAnalytics } from './pages/analytics.js';
 import { renderClients } from './pages/clients.js';
@@ -38,7 +38,7 @@ function showAuth() {
   state.user = null;
   state.permissions = {};
   state.users = [];
-  document.title = 'Вход — NovaCRM';
+  document.title = 'Вход — CRM-система';
   renderAuth({
     onSuccess: async (data) => {
       setToken(data.token);
@@ -91,17 +91,11 @@ function renderLayout() {
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
       <aside class="sidebar" id="sidebar">
         <div class="brand">
-          <div class="brand-mark">N</div>
-          <div>
-            <div class="brand-name">NovaCRM</div>
-            <div class="brand-sub">Система управления клиентами</div>
-          </div>
+          <div class="brand-name">CRM-система</div>
+          <div class="brand-sub">учёт клиентов и сделок</div>
         </div>
-        <div class="nav-title">Основное</div>
+        <div class="nav-title">Разделы</div>
         <nav class="nav" id="main-nav">${navItems}</nav>
-        <div class="sidebar-foot">
-          NovaCRM, версия 1.0<br>Клиенты · Сделки · Задачи · Аналитика
-        </div>
       </aside>
 
       <div class="main">
@@ -111,7 +105,7 @@ function renderLayout() {
           <div class="topbar-right">
             <button class="btn btn-secondary btn-icon" id="theme-btn" type="button" title="Переключить тему"></button>
             <div class="user-chip">
-              <div class="avatar ${avatarClass(user.id)}">${esc(initials(user.name))}</div>
+              <div class="avatar">${esc(initials(user.name))}</div>
               <div class="user-meta">
                 <span class="user-name">${esc(user.name)}</span>
                 <span class="user-role">${roleLabel(user.role)}</span>
@@ -195,7 +189,7 @@ async function handleRoute() {
     item.classList.toggle('active', item.dataset.route === key);
   });
   document.getElementById('page-title').textContent = route.title;
-  document.title = route.title + ' — NovaCRM';
+  document.title = route.title + ' — CRM-система';
   closeSidebar();
 
   const page = document.getElementById('page');

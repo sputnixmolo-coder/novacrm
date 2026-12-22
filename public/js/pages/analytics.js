@@ -1,6 +1,6 @@
 // Раздел «Аналитика»: карточки с показателями, графики и таблица эффективности менеджеров.
 import { api } from '../api.js';
-import { icon, esc, formatMoney, formatNumber, avatar, loaderHtml, emptyHtml } from '../ui.js';
+import { esc, formatMoney, formatNumber, avatar, loaderHtml, emptyHtml } from '../ui.js';
 
 let salesChart = null;
 let statusChart = null;
@@ -9,13 +9,10 @@ function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-function statCard({ label, value, sub, iconName, color }) {
+function statCard({ label, value, sub }) {
   return `
     <div class="card stat-card">
-      <div class="stat-top">
-        <span class="stat-label">${esc(label)}</span>
-        <span class="stat-icon c-${color}">${icon(iconName, 21)}</span>
-      </div>
+      <div class="stat-label">${esc(label)}</div>
       <div class="stat-value">${value}</div>
       <div class="stat-sub">${sub}</div>
     </div>`;
@@ -50,31 +47,24 @@ export async function renderAnalytics(page) {
 
   page.innerHTML = `
     <div class="page-head">
-      <div>
-        <h2>Обзор продаж</h2>
-        <p class="page-sub">Ключевые показатели компании в реальном времени</p>
-      </div>
+      <p class="page-sub">Основные показатели по клиентам и продажам</p>
     </div>
 
     <div class="stats-grid">
       ${statCard({
-        label: 'Клиенты', value: formatNumber(data.clientsCount), sub: 'Всего в базе системы',
-        iconName: 'users', color: 'primary',
+        label: 'Клиенты', value: formatNumber(data.clientsCount), sub: 'Всего в базе',
       })}
       ${statCard({
         label: 'Активные сделки', value: formatNumber(data.activeDealsCount),
         sub: 'На сумму ' + formatMoney(data.activeDealsSum),
-        iconName: 'briefcase', color: 'info',
       })}
       ${statCard({
         label: 'Общая сумма сделок', value: formatMoney(data.totalDealsSum),
         sub: 'Всего сделок: ' + data.dealsCount,
-        iconName: 'chart', color: 'purple',
       })}
       ${statCard({
         label: 'Успешные сделки', value: formatNumber(data.wonDealsCount),
         sub: 'На сумму ' + formatMoney(data.wonDealsSum) + ' · конверсия ' + data.conversion + '%',
-        iconName: 'checkCircle', color: 'success',
       })}
     </div>
 
@@ -129,7 +119,7 @@ function drawCharts(data) {
   const borderColor = cssVar('--border');
   const primary = cssVar('--primary');
 
-  Chart.defaults.font.family = '"Segoe UI", "Inter", Roboto, Arial, sans-serif';
+  Chart.defaults.font.family = '"Segoe UI", Tahoma, Arial, sans-serif';
   Chart.defaults.color = mutedColor;
 
   // График динамики продаж
@@ -144,8 +134,8 @@ function drawCharts(data) {
           data: data.monthlySales.map((m) => m.sum),
           backgroundColor: primary,
           hoverBackgroundColor: cssVar('--primary-hover'),
-          borderRadius: 8,
-          maxBarThickness: 46,
+          borderRadius: 3,
+          maxBarThickness: 38,
         }],
       },
       options: {
@@ -154,9 +144,9 @@ function drawCharts(data) {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#111827',
-            padding: 10,
-            cornerRadius: 8,
+            backgroundColor: '#27313d',
+            padding: 8,
+            cornerRadius: 4,
             displayColors: false,
             callbacks: {
               label: (ctx) => ' ' + formatMoney(ctx.parsed.y),
@@ -193,8 +183,9 @@ function drawCharts(data) {
         datasets: [{
           data: active.map((s) => s.count),
           backgroundColor: active.map((s) => s.color),
-          borderWidth: 0,
-          hoverOffset: 6,
+          borderWidth: 2,
+          borderColor: cssVar('--surface'),
+          hoverOffset: 4,
         }],
       },
       options: {
@@ -204,12 +195,12 @@ function drawCharts(data) {
         plugins: {
           legend: {
             position: 'bottom',
-            labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 14, color: textColor },
+            labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 12, color: textColor },
           },
           tooltip: {
-            backgroundColor: '#111827',
-            padding: 10,
-            cornerRadius: 8,
+            backgroundColor: '#27313d',
+            padding: 8,
+            cornerRadius: 4,
             callbacks: {
               label: (ctx) => {
                 const item = active[ctx.dataIndex];

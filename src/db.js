@@ -99,11 +99,11 @@ db.exec(`
 
 // Справочники (используются и на сервере, и на сайте)
 const STATUSES = [
-  { key: 'new', label: 'Новый', color: '#3b82f6' },
-  { key: 'in_progress', label: 'В работе', color: '#f59e0b' },
-  { key: 'negotiation', label: 'Переговоры', color: '#8b5cf6' },
-  { key: 'won', label: 'Успешно завершена', color: '#10b981' },
-  { key: 'lost', label: 'Отменена', color: '#ef4444' },
+  { key: 'new', label: 'Новый', color: '#2c5f8a' },
+  { key: 'in_progress', label: 'В работе', color: '#b07a1f' },
+  { key: 'negotiation', label: 'Переговоры', color: '#6a5a8c' },
+  { key: 'won', label: 'Успешно завершена', color: '#2f7d4f' },
+  { key: 'lost', label: 'Отменена', color: '#b23a3a' },
 ];
 
 const CLIENT_TYPES = [

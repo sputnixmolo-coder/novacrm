@@ -23,10 +23,7 @@ export async function renderTasks(page, ctx) {
 
   page.innerHTML = `
     <div class="page-head">
-      <div>
-        <h2>Задачи</h2>
-        <p class="page-sub">Контролируйте сроки и приоритеты: просроченные задачи подсвечиваются красным</p>
-      </div>
+      <p class="page-sub">Контролируйте сроки и приоритеты: просроченные задачи подсвечиваются красным</p>
       <div class="page-actions">
         ${canExport ? `<button class="btn btn-secondary" id="export-btn" type="button">${icon('download', 16)} Экспорт в Excel</button>` : ''}
         <button class="btn btn-primary" id="add-btn" type="button">${icon('plus', 17)} Новая задача</button>
@@ -59,7 +56,7 @@ export async function renderTasks(page, ctx) {
     if (!tasks.length) {
       const titles = {
         all: ['Задач пока нет', 'Создайте первую задачу и назначьте исполнителя'],
-        active: ['Нет активных задач', 'Все задачи выполнены — отличная работа!'],
+        active: ['Нет активных задач', 'Все задачи выполнены'],
         overdue: ['Просроченных задач нет', 'Все задачи выполняются в срок'],
         done: ['Выполненных задач пока нет', 'Отметьте задачу выполненной, и она появится здесь'],
       };
@@ -106,7 +103,7 @@ export async function renderTasks(page, ctx) {
       if (!task) return;
       try {
         await api(`/tasks/${task.id}/done`, { method: 'PATCH', body: { is_done: !task.is_done } });
-        toast(task.is_done ? 'Задача возвращена в работу' : 'Задача выполнена!');
+        toast(task.is_done ? 'Задача возвращена в работу' : 'Задача выполнена');
         load();
       } catch (err) {
         toast(err.message, 'error');

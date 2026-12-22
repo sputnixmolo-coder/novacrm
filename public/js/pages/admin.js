@@ -16,10 +16,7 @@ const TABS = [
 export async function renderAdmin(page, ctx) {
   page.innerHTML = `
     <div class="page-head">
-      <div>
-        <h2>Администрирование</h2>
-        <p class="page-sub">Управление пользователями, правами доступа и уведомлениями</p>
-      </div>
+      <p class="page-sub">Управление пользователями, правами доступа и уведомлениями</p>
     </div>
     <div class="tabs" id="admin-tabs">
       ${TABS.map((t) => `<button class="tab ${activeTab === t.key ? 'active' : ''}" data-tab="${t.key}" type="button">${icon(t.iconName, 16)} ${esc(t.label)}</button>`).join('')}

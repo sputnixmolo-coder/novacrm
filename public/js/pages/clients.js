@@ -19,10 +19,7 @@ export async function renderClients(page, ctx) {
 
   page.innerHTML = `
     <div class="page-head">
-      <div>
-        <h2>Клиенты</h2>
-        <p class="page-sub">База клиентов, их контакты и история взаимодействий</p>
-      </div>
+      <p class="page-sub">База клиентов, контакты и история взаимодействий</p>
       <div class="page-actions">
         ${canExport ? `<button class="btn btn-secondary" id="export-btn" type="button">${icon('download', 16)} Экспорт в Excel</button>` : ''}
         <button class="btn btn-primary" id="add-btn" type="button">${icon('plus', 17)} Добавить клиента</button>

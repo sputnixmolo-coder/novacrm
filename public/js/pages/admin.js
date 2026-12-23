@@ -366,38 +366,138 @@ async function renderTelegramTab(content) {
 }
 
 /* ---------- Вкладка «Журнал действий» ---------- */
-async function renderLogsTab(content) {
-  const logs = await api('/logs?limit=200');
+const LOG_CATEGORIES = [
+  { key: 'all', label: 'Все' },
+  { key: 'security', label: 'Безопасность' },
+  { key: 'auth', label: 'Вход и выход' },
+  { key: 'data', label: 'Данные' },
+  { key: 'admin', label: 'Администрирование' },
+];
 
-  content.innerHTML = `
-    <div class="toolbar">
-      <div class="page-sub" style="flex:1">Последние действия пользователей в системе (до 200 записей)</div>
-      <button class="btn btn-secondary btn-sm" id="logs-refresh" type="button">${icon('refresh', 15)} Обновить</button>
-    </div>
+// Фильтры запоминаются, пока открыта страница
+const logsFilter = { search: '', category: 'all', from: '', to: '' };
+
+function hasLogsFilter() {
+  return Boolean(logsFilter.search || logsFilter.category !== 'all' || logsFilter.from || logsFilter.to);
+}
+
+function logsTableHtml(logs) {
+  if (!logs.length) {
+    if (hasLogsFilter()) {
+      return emptyHtml({
+        iconName: 'search',
+        title: 'Ничего не найдено',
+        text: 'Попробуйте изменить запрос или выбрать другую группу событий',
+      });
+    }
+    return emptyHtml({ iconName: 'history', title: 'Журнал пуст', text: 'Здесь появятся входы и действия пользователей' });
+  }
+
+  return `
     <div class="card">
-      ${logs.length ? `
       <div class="table-wrap">
-        <table class="data">
+        <table class="data logs-table">
           <thead>
             <tr>
               <th>Дата и время</th>
               <th>Пользователь</th>
-              <th>Действие</th>
-              <th class="hide-sm">Подробности</th>
+              <th>Событие</th>
+              <th>Подробности</th>
             </tr>
           </thead>
           <tbody>
-            ${logs.map((l) => `
-              <tr>
-                <td class="num">${formatDateTime(l.created_at)}</td>
-                <td>${esc(l.user_name || 'Система')}</td>
-                <td><span class="badge badge-neutral">${esc(l.action)}</span></td>
-                <td class="hide-sm" style="white-space:normal;max-width:460px">${esc(l.details || '—')}</td>
-              </tr>`).join('')}
+            ${logs.map((l) => {
+              const status = l.status || 'ok';
+              const badgeClass = status === 'error' ? 'badge-danger' : status === 'warning' ? 'badge-warning' : 'badge-neutral';
+              const ua = l.user_agent ? ` title="${esc(l.user_agent)}"` : '';
+              return `
+                <tr>
+                  <td class="num" style="white-space:nowrap">${formatDateTime(l.created_at)}</td>
+                  <td>${esc(l.user_name || 'Система')}</td>
+                  <td><span class="badge ${badgeClass}">${esc(l.action)}</span></td>
+                  <td style="white-space:normal;max-width:460px">
+                    ${esc(l.details || '—')}
+                    ${l.ip ? `<div class="cell-sub"${ua}>IP: ${esc(l.ip)}</div>` : ''}
+                  </td>
+                </tr>`;
+            }).join('')}
           </tbody>
         </table>
-      </div>` : emptyHtml({ iconName: 'history', title: 'Журнал пуст', text: 'Здесь появятся действия пользователей' })}
+      </div>
     </div>`;
+}
 
-  content.querySelector('#logs-refresh').addEventListener('click', () => renderLogsTab(content));
+async function renderLogsTab(content) {
+  content.innerHTML = `
+    <div class="toolbar">
+      <div class="search-box">
+        ${icon('search', 16)}
+        <input class="input" id="logs-search" type="search" placeholder="Поиск: имя, действие, IP..." value="${esc(logsFilter.search)}">
+      </div>
+      <div class="pills" id="logs-pills">
+        ${LOG_CATEGORIES.map((c) => `<button class="pill ${logsFilter.category === c.key ? 'active' : ''}" data-category="${c.key}" type="button">${esc(c.label)}</button>`).join('')}
+      </div>
+      <input class="input" id="logs-from" type="date" value="${esc(logsFilter.from)}" title="С даты" aria-label="С даты" style="width:auto">
+      <input class="input" id="logs-to" type="date" value="${esc(logsFilter.to)}" title="По дату" aria-label="По дату" style="width:auto">
+      <button class="btn btn-secondary btn-sm" id="logs-refresh" type="button">${icon('refresh', 15)} Обновить</button>
+    </div>
+    <div class="page-sub" id="logs-summary" style="margin-bottom:10px"></div>
+    <div id="logs-list">${loaderHtml()}</div>`;
+
+  const list = content.querySelector('#logs-list');
+  const summary = content.querySelector('#logs-summary');
+  let requestId = 0;
+
+  async function loadLogs() {
+    const current = ++requestId;
+
+    const params = new URLSearchParams({ limit: '200' });
+    if (logsFilter.search) params.set('search', logsFilter.search);
+    if (logsFilter.category !== 'all') params.set('category', logsFilter.category);
+    if (logsFilter.from) params.set('from', new Date(logsFilter.from + 'T00:00:00').toISOString());
+    if (logsFilter.to) params.set('to', new Date(logsFilter.to + 'T23:59:59.999').toISOString());
+
+    try {
+      const logs = await api('/logs?' + params.toString());
+      if (current !== requestId) return;
+      summary.textContent = hasLogsFilter()
+        ? `Найдено событий: ${logs.length} (показаны последние 200 по выбранным условиям)`
+        : `Последние события системы — ${logs.length} из 200 максимум. Цветом выделены ошибки и предупреждения.`;
+      list.innerHTML = logsTableHtml(logs);
+    } catch (err) {
+      if (current !== requestId) return;
+      summary.textContent = '';
+      list.innerHTML = `<div class="card"><div class="error-state"><p>${esc(err.message)}</p></div></div>`;
+    }
+  }
+
+  // Поиск с небольшой задержкой, чтобы не отправлять запрос на каждую букву
+  let searchTimer = null;
+  content.querySelector('#logs-search').addEventListener('input', (e) => {
+    logsFilter.search = e.target.value.trim();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadLogs, 300);
+  });
+
+  content.querySelector('#logs-pills').addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-category]');
+    if (!pill || pill.dataset.category === logsFilter.category) return;
+    logsFilter.category = pill.dataset.category;
+    content.querySelectorAll('#logs-pills .pill').forEach((p) => p.classList.toggle('active', p === pill));
+    loadLogs();
+  });
+
+  content.querySelector('#logs-from').addEventListener('change', (e) => {
+    logsFilter.from = e.target.value;
+    loadLogs();
+  });
+
+  content.querySelector('#logs-to').addEventListener('change', (e) => {
+    logsFilter.to = e.target.value;
+    loadLogs();
+  });
+
+  content.querySelector('#logs-refresh').addEventListener('click', loadLogs);
+
+  await loadLogs();
 }

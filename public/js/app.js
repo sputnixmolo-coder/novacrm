@@ -148,7 +148,13 @@ function renderLayout() {
     handleRoute();
   });
 
-  document.getElementById('logout-btn').addEventListener('click', () => {
+  document.getElementById('logout-btn').addEventListener('click', async () => {
+    // Отмечаем выход в журнале (если связь пропала — всё равно выходим)
+    try {
+      await api('/auth/logout', { method: 'POST', noRedirect: true });
+    } catch (err) {
+      // не мешаем выходу
+    }
     clearToken();
     history.replaceState(null, '', location.pathname);
     showAuth();

@@ -374,6 +374,7 @@ table.data .clickable { cursor: pointer; }
 .badge-type { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
 .badge-success { background: var(--success-soft); color: var(--success); }
 .badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
 .badge-neutral { background: var(--surface-2); color: var(--muted); }
 
 /* ============ Статистика и графики ============ */
@@ -666,6 +667,16 @@ table.data .clickable { cursor: pointer; }
   .search-box { max-width: none; flex-basis: 100%; }
   .task-item { padding: 12px; gap: 10px; flex-wrap: wrap; }
   .task-actions { margin-left: 32px; }
+  /* Журнал действий на телефоне: каждая запись — отдельный блок без горизонтальной прокрутки */
+  table.data.logs-table { min-width: 0; display: block; }
+  table.data.logs-table thead { display: none; }
+  table.data.logs-table tbody { display: block; }
+  table.data.logs-table tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  table.data.logs-table tbody tr:last-child { border-bottom: none; }
+  table.data.logs-table td { display: block; border: none; padding: 2px 0; white-space: normal !important; max-width: none !important; }
+  table.data.logs-table td.num { font-size: 12px; color: var(--muted); }
+  table.data.logs-table td:nth-child(2) { font-weight: 600; }
+  table.data.logs-table .cell-sub { max-width: none; }
 }
 
 @media (max-width: 520px) {

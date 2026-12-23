@@ -2,10 +2,15 @@
 const path = require('node:path');
 const express = require('express');
 
+const { requestContext } = require('./src/helpers');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '1mb' }));
+
+// Запоминаем запрос, чтобы журнал действий мог указать IP и браузер
+app.use((req, res, next) => requestContext.run({ req }, next));
 
 // Раздача файлов сайта (HTML, CSS, JS, картинки)
 app.use(express.static(path.join(__dirname, 'public')));

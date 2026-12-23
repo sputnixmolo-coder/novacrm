@@ -1,6 +1,7 @@
 // Проверка входа: читаем токен из заголовка Authorization и находим пользователя в базе.
 const jwt = require('jsonwebtoken');
 const { db, getSetting } = require('./db');
+const { logAction } = require('./helpers');
 
 function createToken(user) {
   return jwt.sign({ id: user.id }, getSetting('jwt_secret'), { expiresIn: '7d' });
@@ -37,6 +38,8 @@ function auth(req, res, next) {
 
 function adminOnly(req, res, next) {
   if (req.user.role !== 'admin') {
+    // Менеджер пытается открыть админский раздел — записываем в журнал безопасности
+    logAction(req.user, 'Доступ запрещён', 'security', null, `${req.method} ${req.originalUrl}`, 'warning');
     return res.status(403).json({ error: 'Доступно только администратору' });
   }
   next();

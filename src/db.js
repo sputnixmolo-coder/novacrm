@@ -93,9 +93,18 @@ db.exec(`
     entity TEXT,
     entity_id INTEGER,
     details TEXT,
+    ip TEXT,
+    user_agent TEXT,
+    status TEXT NOT NULL DEFAULT 'ok',
     created_at TEXT NOT NULL
   );
 `);
+
+// Миграция старых баз: в журнале появились IP-адрес, браузер и статус события
+const logColumns = db.prepare('PRAGMA table_info(logs)').all().map((col) => col.name);
+if (!logColumns.includes('ip')) db.exec('ALTER TABLE logs ADD COLUMN ip TEXT');
+if (!logColumns.includes('user_agent')) db.exec('ALTER TABLE logs ADD COLUMN user_agent TEXT');
+if (!logColumns.includes('status')) db.exec("ALTER TABLE logs ADD COLUMN status TEXT NOT NULL DEFAULT 'ok'");
 
 // Справочники (используются и на сервере, и на сайте)
 const STATUSES = [

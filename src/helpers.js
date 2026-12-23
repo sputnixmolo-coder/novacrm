@@ -1,11 +1,25 @@
 // Вспомогательные функции: журнал действий, Telegram-уведомления, проверка прав.
+const { AsyncLocalStorage } = require('node:async_hooks');
 const { db, getSetting } = require('./db');
 
+// В каждом запросе храним ссылку на req, чтобы журнал сам знал IP и браузер
+const requestContext = new AsyncLocalStorage();
+
+// IP-адрес клиента (на Vercel реальный адрес приходит в заголовке x-forwarded-for)
+function clientIp(req) {
+  if (!req) return '';
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const ip = forwarded || req.ip || (req.socket && req.socket.remoteAddress) || '';
+  return ip.replace(/^::ffff:/, '');
+}
+
 // Записать действие пользователя в журнал
-function logAction(user, action, entity = null, entityId = null, details = '') {
+// status: 'ok' — обычное событие, 'warning' — подозрительное, 'error' — ошибка/отказ
+function logAction(user, action, entity = null, entityId = null, details = '', status = 'ok') {
   try {
+    const req = requestContext.getStore() ? requestContext.getStore().req : null;
     db.prepare(
-      'INSERT INTO logs (user_id, user_name, action, entity, entity_id, details, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      'INSERT INTO logs (user_id, user_name, action, entity, entity_id, details, ip, user_agent, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     ).run(
       user ? user.id : null,
       user ? user.name : 'Система',
@@ -13,6 +27,9 @@ function logAction(user, action, entity = null, entityId = null, details = '') {
       entity,
       entityId,
       details || '',
+      clientIp(req),
+      req ? String(req.headers['user-agent'] || '').slice(0, 300) : '',
+      status || 'ok',
       new Date().toISOString()
     );
   } catch (err) {
@@ -74,6 +91,7 @@ function isValidEmail(email) {
 }
 
 module.exports = {
+  requestContext,
   logAction,
   sendTelegram,
   notifyTelegram,
